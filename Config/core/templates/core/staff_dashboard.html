@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h1>Staff Dashboard</h1>
+    <p>Welcome, {{ user.username }}! Manage your assigned tickets.</p>
+    
+    <div class="row">
+        <div class="col-md-3">
+            <a href="{% url 'core:manage_tickets' %}?assigned=me" class="text-decoration-none">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Assigned Tickets</h5>
+                        <h3>{{ assigned_tickets.count }}</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{% url 'core:manage_tickets' %}?status=open" class="text-decoration-none">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Open Tickets</h5>
+                        <h3>{{ open_tickets }}</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{% url 'core:manage_tickets' %}?status=in_progress" class="text-decoration-none">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>In Progress</h5>
+                        <h3>{{ in_progress_tickets }}</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{% url 'core:manage_tickets' %}?status=resolved" class="text-decoration-none">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Resolved</h5>
+                        <h3>{{ resolved_tickets }}</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <a href="{% url 'core:dashboard' %}" class="btn btn-outline-primary">Back to Dashboard</a>
+    </div>
+    
+    {% if assigned_tickets %}
+    <div class="mt-4">
+        <h3>Your Assigned Tickets</h3>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Created by</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in assigned_tickets %}
+                <tr>
+                    <td>{{ ticket.id }}</td>
+                    <td>{{ ticket.title }}</td>
+                    <td>{{ ticket.get_status_display }}</td>
+                    <td>{{ ticket.created_by.username }}</td>
+                    <td>{{ ticket.created_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        <a href="{% url 'core:ticket_detail' ticket.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="mt-4">
+        <p>No tickets assigned to you yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

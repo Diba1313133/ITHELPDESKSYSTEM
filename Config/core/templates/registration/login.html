@@ -1,0 +1,42 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5" style="max-width: 450px;">
+  <div class="card shadow-lg p-4 rounded-3">
+    <h3 class="text-center mb-4">Login</h3>
+
+    <!-- Show errors if login fails -->
+    {% if form.errors %}
+      <div class="alert alert-danger">
+        Your username and password didn’t match. Please try again.
+      </div>
+    {% endif %}
+
+    <!-- Login form -->
+    <form method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      
+      <div class="mb-3">
+        <label for="id_username" class="form-label">Username</label>
+        <input type="text" name="username" autofocus required 
+               class="form-control" id="id_username">
+      </div>
+
+      <div class="mb-3">
+        <label for="id_password" class="form-label">Password</label>
+        <input type="password" name="password" required 
+               class="form-control" id="id_password">
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">Login</button>
+    </form>
+
+    <!-- Register link only for students -->
+    <div class="text-center mt-3">
+      <p>Don’t have an account? 
+        <a href="{% url 'core:register_client' %}">Register as Client</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

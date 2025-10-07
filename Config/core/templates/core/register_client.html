@@ -1,0 +1,80 @@
+﻿{% extends "base.html" %}
+{% load widget_tweaks %}
+{% block title %}Register Client{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+	<div class="row justify-content-center">
+		<div class="col-md-6 col-lg-5">
+			<div class="card shadow-lg border-0">
+				<div class="card-header bg-primary text-white text-center">
+					<h3 class="mb-0">Create Client Account</h3>
+				</div>
+				<div class="card-body p-4">
+					<form method="POST" action="{% url 'core:register_client' %}">
+						{% csrf_token %}
+
+						{% if form.errors %}
+							<div class="alert alert-danger">
+								<ul class="mb-0">
+									{% for field in form %}
+										{% for error in field.errors %}
+											<li>{{ error }}</li>
+										{% endfor %}
+									{% endfor %}
+									{% for error in form.non_field_errors %}
+										<li>{{ error }}</li>
+									{% endfor %}
+								</ul>
+							</div>
+						{% endif %}
+
+						<!-- Display Name -->
+						<div class="mb-3">
+							{{ form.username.label_tag }}
+							{{ form.username|add_class:"form-control" }}
+						</div>
+
+						<!-- Email -->
+						<div class="mb-3">
+							{{ form.email.label_tag }}
+							{{ form.email|add_class:"form-control"|attr:"placeholder=Enter email" }}
+						</div>
+
+
+						<!-- Password Requirements -->
+						<div class="alert alert-info small">
+							<strong>Password requirements:</strong>
+							<ul class="mb-0">
+								<li>At least 8 characters</li>
+								<li>Should not be too common or entirely numeric</li>
+								<li>Should not be similar to your personal information</li>
+								<li>Use a mix of letters, numbers, and symbols for a stronger password</li>
+							</ul>
+						</div>
+
+						<!-- Password 1 -->
+						<div class="mb-3">
+							{{ form.password1.label_tag }}
+							{{ form.password1|add_class:"form-control"|attr:"placeholder=Enter password" }}
+						</div>
+
+						<!-- Password 2 -->
+						<div class="mb-3">
+							{{ form.password2.label_tag }}
+							{{ form.password2|add_class:"form-control"|attr:"placeholder=Confirm password" }}
+						</div>
+
+						<!-- Submit -->
+						<button type="submit" class="btn btn-primary w-100">Register</button>
+					</form>
+				</div>
+				<div class="card-footer text-center text-muted small">
+					Already have an account? <a href="{% url 'login' %}">Login</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+

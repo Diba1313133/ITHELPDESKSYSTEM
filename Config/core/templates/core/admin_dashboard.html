@@ -1,0 +1,873 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Diba13 Helpdesk{% endblock %}
+{% block content %}
+<div class="admin-dashboard">
+  <!-- Page Header -->
+  <div class="page-header mb-5">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <h1 class="display-5 fw-bold text-primary mb-2">
+          <i class="fas fa-crown me-3"></i>Admin Dashboard
+        </h1>
+        <p class="lead text-muted">System overview and management controls for Diba13 Helpdesk</p>
+  <span class="badge bg-primary mt-2" style="font-size:1rem;"><i class="fas fa-user-shield me-1"></i>Role: Admin</span>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <div class="current-time">
+          <i class="fas fa-clock me-2"></i>
+          <span id="current-time"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Overview Cards -->
+  <div class="row g-4 mb-5">
+
+    <div class="col-lg-2 col-md-4 mb-3">
+      <a href="{% url 'core:manage_tickets' %}" class="text-decoration-none">
+        <div class="stat-card stat-card-primary h-100">
+          <div class="stat-card-icon">
+            <i class="fas fa-ticket-alt"></i>
+          </div>
+          <div class="stat-card-content">
+            <h3 class="stat-card-number">{{ total_tickets }}</h3>
+            <p class="stat-card-label">Total Tickets</p>
+          </div>
+          <div class="stat-card-trend">
+            <i class="fas fa-chart-line"></i>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-lg-2 col-md-4 mb-3">
+      <a href="{% url 'core:manage_tickets' %}?status=open" class="text-decoration-none">
+        <div class="stat-card stat-card-success h-100">
+          <div class="stat-card-icon">
+            <i class="fas fa-folder-open"></i>
+          </div>
+          <div class="stat-card-content">
+            <h3 class="stat-card-number">{{ open_tickets }}</h3>
+            <p class="stat-card-label">Open</p>
+          </div>
+          <div class="stat-card-trend">
+            <i class="fas fa-arrow-up text-success"></i>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-lg-2 col-md-4 mb-3">
+      <a href="{% url 'core:manage_tickets' %}?status=in_progress" class="text-decoration-none">
+        <div class="stat-card stat-card-warning h-100">
+          <div class="stat-card-icon">
+            <i class="fas fa-spinner"></i>
+          </div>
+          <div class="stat-card-content">
+            <h3 class="stat-card-number">{{ in_progress_tickets }}</h3>
+            <p class="stat-card-label">In Progress</p>
+          </div>
+          <div class="stat-card-trend">
+            <i class="fas fa-arrow-right text-warning"></i>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-lg-2 col-md-4 mb-3">
+      <a href="{% url 'core:manage_tickets' %}?status=resolved" class="text-decoration-none">
+        <div class="stat-card stat-card-info h-100">
+          <div class="stat-card-icon">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div class="stat-card-content">
+            <h3 class="stat-card-number">{{ resolved_tickets }}</h3>
+            <p class="stat-card-label">Resolved</p>
+          </div>
+          <div class="stat-card-trend">
+            <i class="fas fa-check text-info"></i>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-lg-2 col-md-4 mb-3">
+      <a href="{% url 'core:manage_tickets' %}?status=closed" class="text-decoration-none">
+        <div class="stat-card stat-card-dark h-100">
+          <div class="stat-card-icon">
+            <i class="fas fa-archive"></i>
+          </div>
+          <div class="stat-card-content">
+            <h3 class="stat-card-number">{{ closed_tickets }}</h3>
+            <p class="stat-card-label">Closed</p>
+          </div>
+          <div class="stat-card-trend">
+            <i class="fas fa-archive text-dark"></i>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-lg-2 col-md-4 mb-3">
+      <a href="{% url 'core:manage_tickets' %}?status=unassigned" class="text-decoration-none">
+        <div class="stat-card stat-card-warning h-100">
+          <div class="stat-card-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+          </div>
+          <div class="stat-card-content">
+            <h3 class="stat-card-number">{{ unassigned_tickets }}</h3>
+            <p class="stat-card-label">Unassigned</p>
+          </div>
+          <div class="stat-card-trend">
+            <i class="fas fa-arrow-up text-warning"></i>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Ticket Status Overview -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-8">
+      <div class="card h-100">
+        <div
+          class="card-header d-flex justify-content-between align-items-center"
+        >
+          <h5 class="mb-0">
+            <i class="fas fa-chart-pie me-2"></i>Ticket Status Overview
+          </h5>
+          <div class="header-actions">
+            <button
+              class="btn btn-sm btn-outline-primary"
+              onclick="refreshStats()"
+            >
+              <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="status-grid">
+            <div class="status-item status-open">
+              <div class="status-icon">
+                <i class="fas fa-circle"></i>
+              </div>
+              <div class="status-content">
+                <h4 class="status-number">{% if total_tickets > 0 %}{% widthratio open_tickets total_tickets 100 %}%{% else %}0%{% endif %}</h4>
+                <p class="status-label">Open</p>
+              </div>
+              <div class="status-percentage">
+                {{ open_tickets }}/{{ total_tickets }}
+              </div>
+            </div>
+
+            <div class="status-item status-progress">
+              <div class="status-icon">
+                <i class="fas fa-clock"></i>
+              </div>
+              <div class="status-content">
+                <h4 class="status-number">{% if total_tickets > 0 %}{% widthratio in_progress_tickets total_tickets 100 %}%{% else %}0%{% endif %}</h4>
+                <p class="status-label">In Progress</p>
+              </div>
+              <div class="status-percentage">
+                {{ in_progress_tickets }}/{{ total_tickets }}
+              </div>
+            </div>
+
+            <div class="status-item status-resolved">
+              <div class="status-icon">
+                <i class="fas fa-check-circle"></i>
+              </div>
+              <div class="status-content">
+                <h4 class="status-number">{% if total_tickets > 0 %}{% widthratio resolved_tickets total_tickets 100 %}%{% else %}0%{% endif %}</h4>
+                <p class="status-label">Resolved</p>
+              </div>
+              <div class="status-percentage">
+                {{ resolved_tickets }}/{{ total_tickets }}
+              </div>
+            </div>
+
+            <div class="status-item status-closed">
+              <div class="status-icon">
+                <i class="fas fa-archive"></i>
+              </div>
+              <div class="status-content">
+                <h4 class="status-number">{% if total_tickets > 0 %}{% widthratio closed_tickets total_tickets 100 %}%{% else %}0%{% endif %}</h4>
+                <p class="status-label">Closed</p>
+              </div>
+              <div class="status-percentage">
+                {{ closed_tickets }}/{{ total_tickets }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <span class="badge bg-primary" style="font-size:1rem;"><i class="fas fa-user-shield me-1"></i>Role: Admin</span>
+          </div>
+          <div class="quick-actions">
+            <a href="{% url 'core:manage_tickets' %}" class="quick-action-btn">
+              <div class="quick-action-icon">
+                <i class="fas fa-ticket-alt"></i>
+              </div>
+              <div class="quick-action-content">
+                <h6>Manage Tickets</h6>
+                <p>Assign and track ticket status</p>
+              </div>
+              <div class="quick-action-arrow">
+                <i class="fas fa-arrow-right"></i>
+              </div>
+            </a>
+
+      <div class="mb-3">
+        <span class="badge bg-primary" style="font-size:1rem;"><i class="fas fa-user-shield me-1"></i>Role: Admin</span>
+      </div>
+      <a href="{% url 'core:manage_users' %}" class="quick-action-btn">
+              <div class="quick-action-icon">
+                <i class="fas fa-users-cog"></i>
+              </div>
+              <div class="quick-action-content">
+                <h6>Manage Users</h6>
+                <p>User accounts and permissions</p>
+              </div>
+              <div class="quick-action-arrow">
+                <i class="fas fa-arrow-right"></i>
+              </div>
+            </a>
+
+            <a href="{% url 'core:create_staff' %}" class="quick-action-btn">
+              <div class="quick-action-icon">
+                <i class="fas fa-user-plus"></i>
+              </div>
+              <div class="quick-action-content">
+                <h6>Create Staff</h6>
+                <p>Add new staff members</p>
+              </div>
+              <div class="quick-action-arrow">
+                <i class="fas fa-arrow-right"></i>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card">
+        <div
+          class="card-header d-flex justify-content-between align-items-center"
+        >
+          <h5 class="mb-0">
+            <i class="fas fa-history me-2"></i>Recent Tickets
+          </h5>
+          <a
+            href="{% url 'core:manage_tickets' %}"
+            class="btn btn-sm btn-outline-primary"
+          >
+            View All
+          </a>
+        </div>
+        <div class="card-body">
+          {% if recent_tickets %}
+          <div class="activity-list">
+            {% for ticket in recent_tickets %}
+            <div class="activity-item">
+              <div class="activity-icon">
+                <i class="fas fa-ticket-alt"></i>
+              </div>
+              <div class="activity-content">
+                <h6 class="activity-title">{{ ticket.title }}</h6>
+                <p class="activity-meta">
+                  <i class="fas fa-user me-1"></i>
+                  {{ ticket.created_by.username }} •
+                  <i class="fas fa-calendar me-1"></i>
+                  {{ ticket.created_at|date:"M d, Y" }}
+                </p>
+              </div>
+              <div class="activity-status">
+                <span class="status-badge status-{{ ticket.status }}">
+                  {{ ticket.get_status_display }}
+                </span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="empty-state">
+            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+            <h6>No tickets found</h6>
+            <p class="text-muted">Tickets will appear here once created</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card">
+        <div
+          class="card-header d-flex justify-content-between align-items-center"
+        >
+          <h5 class="mb-0"><i class="fas fa-users me-2"></i>Recent Users</h5>
+          <a
+            href="{% url 'core:manage_users' %}"
+            class="btn btn-sm btn-outline-primary"
+          >
+            View All
+          </a>
+        </div>
+        <div class="card-body">
+          {% if recent_users %}
+          <div class="activity-list">
+            {% for user in recent_users %}
+            <div class="activity-item">
+              <div class="activity-icon">
+                <i class="fas fa-user-circle"></i>
+              </div>
+              <div class="activity-content">
+                <h6 class="activity-title">{{ user.username }}</h6>
+                <p class="activity-meta">
+                  <span class="badge bg-primary"><i class="fas fa-user-shield me-1"></i>Role: Admin</span>
+                  <span class="ms-3"><i class="fas fa-calendar me-1"></i>{{ user.date_joined|date:"M d, Y" }}</span>
+                </p>
+              </div>
+              <div class="activity-status">
+                <span
+                  class="status-badge {% if user.is_active %}status-active{% else %}status-inactive{% endif %}"
+                >
+                  {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                </span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="empty-state">
+            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+            <h6>No users found</h6>
+            <p class="text-muted">Users will appear here once registered</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRUD Section: Only for admin and staff -->
+  {% if user.is_superuser or user.role == 'staff' %}
+  <div class="row mt-5">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="fas fa-ticket-alt me-2"></i>All Tickets</h5>
+          <a href="{% url 'core:ticket_create' %}" class="btn btn-sm btn-primary">Add Ticket</a>
+        </div>
+        <div class="card-body">
+          {% if all_tickets %}
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ticket in all_tickets %}
+              <tr>
+                <td>{{ ticket.id }}</td>
+                <td>{{ ticket.title }}</td>
+                <td>{{ ticket.get_status_display }}</td>
+                <td>{{ ticket.created_at|date:"M d, Y" }}</td>
+                <td>
+                  <a href="{% url 'core:ticket_detail' ticket.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                  <a href="{% url 'core:ticket_update' ticket.pk %}" class="btn btn-sm btn-outline-warning">Edit</a>
+                  <a href="{% url 'core:ticket_delete' ticket.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this ticket?');">Delete</a>
+                  {% if user.is_superuser or user.role == 'staff' and ticket.status != 'resolved' and ticket.status != 'closed' %}
+                                    <a href="{% url 'core:ticket_resolve' ticket.pk %}" class="btn btn-sm btn-success ms-1">Mark as Resolved</a>
+                                    {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="text-muted">No tickets found.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="fas fa-users me-2"></i>All Users</h5>
+          <a href="{% url 'core:create_staff' %}" class="btn btn-sm btn-primary">Add Staff</a>
+        </div>
+        <div class="card-body">
+          {% if all_users %}
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in all_users %}
+              <tr>
+                <td>{{ u.id }}</td>
+                <td>{{ u.username }}</td>
+                <td>{% if u.is_superuser %}Admin{% else %}{{ u.get_role_display }}{% endif %}</td>
+                <td>{% if u.is_active %}Active{% else %}Inactive{% endif %}</td>
+                <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                <td>
+                  <a href="{% url 'core:manage_users' %}?edit={{ u.id }}" class="btn btn-sm btn-outline-warning">Edit</a>
+                  {% if u.is_active %}
+                  <a href="{% url 'core:manage_users' %}?deactivate={{ u.id }}" class="btn btn-sm btn-outline-secondary">Deactivate</a>
+                  {% else %}
+                  <a href="{% url 'core:manage_users' %}?activate={{ u.id }}" class="btn btn-sm btn-outline-success">Activate</a>
+                  {% endif %}
+                  <a href="{% url 'core:manage_users' %}?delete={{ u.id }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this user?');">Delete</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="text-muted">No users found.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  .admin-dashboard {
+    animation: fadeIn 0.8s ease-out;
+  }
+
+  /* Page Header */
+  .page-header {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    padding: 2rem;
+    border-radius: 16px;
+    margin-bottom: 2rem;
+  }
+
+  .current-time {
+    background: rgba(37, 99, 235, 0.1);
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    color: var(--primary-color);
+    font-weight: 600;
+  }
+
+  /* Stat Cards */
+  .stat-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  }
+
+  .stat-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(
+      90deg,
+      var(--primary-color),
+      var(--primary-dark)
+    );
+  }
+
+  .stat-card-primary::before {
+    background: linear-gradient(90deg, #2563eb, #1d4ed8);
+  }
+  .stat-card-warning::before {
+    background: linear-gradient(90deg, #f59e0b, #d97706);
+  }
+  .stat-card-success::before {
+    background: linear-gradient(90deg, #10b981, #059669);
+  }
+  .stat-card-info::before {
+    background: linear-gradient(90deg, #06b6d4, #0891b2);
+  }
+
+  .stat-card-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    margin-bottom: 1rem;
+  }
+
+  .stat-card-primary .stat-card-icon {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  }
+  .stat-card-warning .stat-card-icon {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+  }
+  .stat-card-success .stat-card-icon {
+    background: linear-gradient(135deg, #10b981, #059669);
+  }
+  .stat-card-info .stat-card-icon {
+    background: linear-gradient(135deg, #06b6d4, #0891b2);
+  }
+
+  .stat-card-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-card-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-bottom: 0;
+  }
+
+  .stat-card-trend {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    color: var(--text-muted);
+    font-size: 1.25rem;
+  }
+
+  /* Status Grid */
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: #f8fafc;
+    border-radius: 12px;
+    border-left: 4px solid;
+    transition: all 0.3s ease;
+  }
+
+  .status-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .status-open {
+    border-left-color: #ef4444;
+  }
+  .status-progress {
+    border-left-color: #f59e0b;
+  }
+  .status-resolved {
+    border-left-color: #10b981;
+  }
+  .status-closed {
+    border-left-color: #6b7280;
+  }
+
+  .status-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: white;
+  }
+
+  .status-open .status-icon {
+    background: #ef4444;
+  }
+  .status-progress .status-icon {
+    background: #f59e0b;
+  }
+  .status-resolved .status-icon {
+    background: #10b981;
+  }
+  .status-closed .status-icon {
+    background: #6b7280;
+  }
+
+  .status-number {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+  }
+
+  .status-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-bottom: 0;
+  }
+
+  .status-percentage {
+    margin-left: auto;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  /* Quick Actions */
+  .quick-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .quick-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: #f8fafc;
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+  }
+
+  .quick-action-btn:hover {
+    background: white;
+    border-color: var(--primary-color);
+    transform: translateX(4px);
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .quick-action-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    background: linear-gradient(
+      135deg,
+      var(--primary-color),
+      var(--primary-dark)
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.1rem;
+  }
+
+  .quick-action-content h6 {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+  }
+
+  .quick-action-content p {
+    margin-bottom: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+
+  .quick-action-arrow {
+    margin-left: auto;
+    color: var(--text-muted);
+    transition: transform 0.3s ease;
+  }
+
+  .quick-action-btn:hover .quick-action-arrow {
+    transform: translateX(4px);
+    color: var(--primary-color);
+  }
+
+  /* Activity List */
+  .activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .activity-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: #f8fafc;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+  }
+
+  .activity-item:hover {
+    background: white;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  }
+
+  .activity-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(
+      135deg,
+      var(--primary-color),
+      var(--primary-dark)
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1rem;
+  }
+
+  .activity-content {
+    flex: 1;
+  }
+
+  .activity-title {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .activity-meta {
+    margin-bottom: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+
+  .activity-status {
+    margin-left: auto;
+  }
+
+  /* Status Badges */
+  .status-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.375rem 0.75rem;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .status-open {
+    background: #fef2f2;
+    color: #dc2626;
+  }
+  .status-in_progress {
+    background: #fffbeb;
+    color: #d97706;
+  }
+  .status-resolved {
+    background: #f0fdf4;
+    color: #059669;
+  }
+  .status-closed {
+    background: #f1f5f9;
+    color: #475569;
+  }
+  .status-active {
+    background: #f0fdf4;
+    color: #059669;
+  }
+  .status-inactive {
+    background: #fef2f2;
+    color: #dc2626;
+  }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .status-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .page-header {
+      padding: 1.5rem;
+    }
+
+    .stat-card {
+      padding: 1.25rem;
+    }
+
+    .stat-card-number {
+      font-size: 2rem;
+    }
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+
+<script>
+  // Update current time
+  function updateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString("en-US", {
+      hour12: true,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    document.getElementById("current-time").textContent = timeString;
+  }
+
+  // Update time every second
+  setInterval(updateTime, 1000);
+  updateTime();
+
+  // Refresh stats function
+  function refreshStats() {
+    location.reload();
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Manage Users{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h1>Manage Users</h1>
+    <p>Admin panel for managing all system users.</p>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Total Users</h5>
+                    <h3>{{ users.count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Clients</h5>
+                    <h3>{{ client_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Staff</h5>
+                    <h3>{{ staff_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Active</h5>
+                    <h3>{{ active_count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <a href="{% url 'core:create_staff' %}" class="btn btn-primary">Create Staff</a>
+        <a href="{% url 'core:register_client' %}" class="btn btn-info">Register Client</a>
+        <a href="{% url 'core:admin_dashboard' %}" class="btn btn-outline-primary">Back to Admin Panel</a>
+    </div>
+    
+    {% if users %}
+    <div class="mt-4">
+        <h3>All Users</h3>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{% if user.is_superuser %}Admin{% else %}{{ user.get_role_display }}{% endif %}</td>
+                    <td>
+                        {% if user.is_active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                    <td>
+                        <form method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="user_id" value="{{ user.id }}">
+                            {% if user.is_active %}
+                            <button type="submit" name="action" value="deactivate" class="btn btn-sm btn-warning">Deactivate</button>
+                            {% else %}
+                            <button type="submit" name="action" value="activate" class="btn btn-sm btn-success">Activate</button>
+                            {% endif %}
+                            <button type="submit" name="action" value="delete" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="mt-4">
+        <p>No users found.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
